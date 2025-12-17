@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Tracker Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+ <header style="display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; 
+               border:2px solid #ddd; border-radius:12px; padding:16px; background:rgba(255,255,255,0.6);">
+  
+  <!-- Logo (circle + highlighted + dynamic colors) -->
+<img src="btvted logo.jpg" 
+     alt="Logo" 
+     style="
+       height:80px; 
+       width:80px; 
+       border-radius:50%; 
+       object-fit:cover; 
+       opacity:1;                        /* Full visibility */
+       border:3px solid #fff;            /* White border for contrast */
+       box-shadow:
+         0 4px 12px rgba(0,0,0,0.4),   /* Main shadow */
+         0 0 8px rgba(37, 99, 235, 0.7); /* Blue glow highlight */
+       transition: all 0.3s ease;        /* Smooth hover effects */
+       cursor: pointer;
+     "
+     onmouseover="this.style.boxShadow='0 6px 16px rgba(0,0,0,0.5), 0 0 12px rgba(59, 130, 246, 0.8)'; this.style.transform='scale(1.1)';"
+     onmouseout="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.4), 0 0 8px rgba(37, 99, 235, 0.7)'; this.style.transform='scale(1)';"
+>
+  
+<!-- Title + Subtitle with moving gradient -->
+<div class="title" 
+     style="
+       display: inline-block;
+       font-size: 2.8rem;
+       font-weight: 900;
+       letter-spacing: 1.5px;
+       padding: 14px 28px;
+       border-radius: 28px;
+       background: linear-gradient(270deg, 
+         #0d47a1,  /* Dark Blue */
+         #1565c0,  /* Medium Dark Blue */
+         #1976d2,  /* Primary Blue */
+         #1e88e5,  /* Light Blue */
+         #42a5f5,  /* Sky Blue */
+         #64b5f6,  /* Soft Blue */
+         #90caf9   /* Lighter Soft Blue */
+       );
+       background-size: 400% 400%;
+       -webkit-background-clip: text;
+       -webkit-text-fill-color: transparent;
+       animation: gradientMove 6s ease infinite;
+       text-shadow: 0 3px 6px rgba(0,0,0,0.25);
+       box-shadow: inset 0 -4px 10px rgba(255,255,255,0.2);
+       cursor: default;
+       transition: all 0.3s ease;
+     ">
+  Student Attendance Tracker
+</div>
+
+<!-- Subtitle (Date & Time Badge) -->
+<div class="subtitle" id="dateTime" 
+     style="border:1.5px solid rgba(255, 255, 255, 0.25);
+            border-radius:14px;
+            padding:10px 20px;
+            background:rgba(255,255,255,0.15);
+            display:inline-block;
+            font-size:1.05rem;
+            font-weight:600;
+            color:#ffffff;
+            text-shadow:0 1px 3px rgba(0,0,0,0.25);
+            box-shadow:0 8px 20px rgba(0,0,0,0.2), inset 0 1px 4px rgba(255,255,255,0.3);
+            backdrop-filter:blur(12px) saturate(160%);
+            -webkit-backdrop-filter:blur(12px) saturate(160%);
+            letter-spacing:0.5px;
+            transition:all .35s ease;">
+</div>
+</header>
+
+<!-- Toolbar (Modern 3D Unique Design) -->
+<div class="toolbar" 
+     style="margin-top:20px; 
+            border-radius:20px; 
+            padding:18px; 
+            background:linear-gradient(135deg, rgba(255,255,255,0.6), rgba(240,240,255,0.35)); 
+            backdrop-filter: blur(16px) saturate(160%); 
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            display:flex; 
+            flex-wrap:wrap; 
+            align-items:center; 
+            gap:16px; 
+            box-shadow:0 12px 30px rgba(0,0,0,0.15), inset 0 2px 8px rgba(255,255,255,0.6);
+            border:1px solid rgba(255,255,255,0.35); 
+            position:relative;
+            overflow:hidden;
+            transition:all 0.3s ease;">
+
+  <!-- Glow Accent -->
+  <span style="
+        content:''; 
+        position:absolute; 
+        inset:0; 
+        border-radius:20px; 
+        padding:2px; 
+        background:linear-gradient(135deg,#2563eb,#10b981,#f59e0b,#ef4444); 
+        background-size:400% 400%;
+        animation: gradientFlow 10s ease infinite;
+        -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+        -webkit-mask-composite:xor;
+        mask-composite:exclude;
+        pointer-events:none;">
+  </span>
+
+  <!-- Search -->
+  <div class="search" 
+       style="flex:1; min-width:220px; display:flex; align-items:center; 
+              border:1px solid rgba(0,0,0,0.1); 
+              border-radius:12px; 
+              padding:10px 14px; 
+              background:rgba(255,255,255,0.85); 
+              box-shadow:inset 0 2px 6px rgba(0,0,0,0.08); 
+              transition:all 0.3s ease;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" 
+         xmlns="http://www.w3.org/2000/svg">
+      <path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" 
+            stroke="#4b5563" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <input id="search" type="text" placeholder="Search students..." 
+           style="border:none; outline:none; flex:1; padding-left:10px; font-size:15px; color:#111827; background:transparent;" />
+  </div>
+
+  <!-- Buttons (centered row) -->
+  <div style="display:flex; flex:1; justify-content:center; gap:14px; flex-wrap:wrap;">
+
+    <button class="btn secondary" id="exportCsv"
+            style="padding:10px 18px; 
+                   border-radius:12px; 
+                   background:linear-gradient(145deg,#f3f4f6,#e5e7eb); 
+                   color:#374151; 
+                   font-weight:600; 
+                   border:none; 
+                   cursor:pointer; 
+                   box-shadow:0 4px 10px rgba(0,0,0,0.08), inset 0 2px 4px rgba(255,255,255,0.8);
+                   transition:transform 0.2s ease, box-shadow 0.2s ease;">
+      Export CSV
+    </button>
+
+    <button class="btn" id="addStudentBtn"
+            style="padding:10px 18px; 
+                   border-radius:12px; 
+                   background:linear-gradient(90deg,#2563eb,#1e3a8a); 
+                   color:white; 
+                   font-weight:600; 
+                   border:none; 
+                   cursor:pointer; 
+                   box-shadow:0 6px 14px rgba(37,99,235,0.3); 
+                   transition:transform 0.2s ease, box-shadow 0.2s ease;">
+      Add Student
+    </button>
+  </div>
+</div
+
+<!-- Storage Display -->
+<div id="storageDisplay" 
+     style="margin-top:24px; text-align:center; font-size:15px; color:#374151;">
+</div>
+
+    </header>
+
+  <section style="margin-top:20px; display:grid; grid-template-columns:2fr 1fr; gap:24px; flex-wrap:wrap;">
+  
+  <!-- Student Grid Card -->
+  <div class="card" 
+       style="border:2px solid rgba(37,99,235,0.15); border-radius:18px; padding:20px; 
+              background:rgba(255,255,255,0.8); backdrop-filter:blur(12px);
+              box-shadow:0 8px 20px rgba(0,0,0,0.08); transition:all .3s ease;">
+    
+    <!-- Legend -->
+    <div class="legend" 
+         style="margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+      
+      <span style="display:flex; align-items:center; gap:6px; background:#ecfdf5; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:500; color:#065f46;">
+        <span style="width:12px; height:12px; border-radius:50%; background:#10b981; box-shadow:0 0 6px rgba(16,185,129,0.6);"></span>
+        Present
+      </span>
+
+      <span style="display:flex; align-items:center; gap:6px; background:#fffbeb; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:500; color:#92400e;">
+        <span style="width:12px; height:12px; border-radius:50%; background:#f59e0b; box-shadow:0 0 6px rgba(245,158,11,0.6);"></span>
+        Late
+      </span>
+
+      <span style="display:flex; align-items:center; gap:6px; background:#fef2f2; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:500; color:#b91c1c;">
+        <span style="width:12px; height:12px; border-radius:50%; background:#ef4444; box-shadow:0 0 6px rgba(239,68,68,0.6);"></span>
+        Absent
+      </span>
+
+      <span style="display:flex; align-items:center; gap:6px; background:#f3f4f6; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:500; color:#374151;">
+        <span style="width:12px; height:12px; border-radius:50%; background:#9ca3af; box-shadow:0 0 6px rgba(156,163,175,0.6);"></span>
+        Not set
+      </span>
+
+      <span style="display: block; font-size:13px; color:#6b7280; text-align:center; margin-top:8px;">
+        Tip: click the photo to cycle status
+      </span>
+
+    </div>
+	
+    <!-- Students Grid -->
+    <div id="studentsGrid" 
+         style="display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(140px,1fr));">
+    </div>
+  </div>
+
+  <!-- Summary + Controls Card -->
+  <div class="card" 
+       style="border:2px solid rgba(17,24,39,0.1); border-radius:18px; padding:20px;
+              background:rgba(255,255,255,0.85); backdrop-filter:blur(10px);
+              box-shadow:0 6px 16px rgba(0,0,0,0.07);">
+
+    <h2 style="margin:0 0 12px; font-size:18px; font-weight:700; color:#111827;"> Today's Summary</h2>
+    
+    <div class="stats" style="display:grid; gap:16px;">
+  <!-- Present -->
+  <div style="
+      display:flex; justify-content:space-between; align-items:center; 
+      padding:14px 18px; border-radius:16px; 
+      background:linear-gradient(135deg, rgba(16,185,129,0.15), rgba(5,150,105,0.05));
+      color:#065f46; font-weight:700; font-size:15px;
+      box-shadow: 0 6px 16px rgba(16,185,129,0.25), inset 0 2px 6px rgba(255,255,255,0.4);
+      border:1px solid rgba(16,185,129,0.3);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      "
+      onmouseover="this.style.transform='translateY(-5px) scale(1.02)'; this.style.boxShadow='0 10px 22px rgba(16,185,129,0.4), inset 0 2px 8px rgba(255,255,255,0.5)';"
+      onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 6px 16px rgba(16,185,129,0.25), inset 0 2px 6px rgba(255,255,255,0.4)';">
+     Present <span id="countPresent" style="font-size:18px;">0</span>
+  </div>
+
+  <!-- Late -->
+  <div style="
+      display:flex; justify-content:space-between; align-items:center; 
+      padding:14px 18px; border-radius:16px; 
+      background:linear-gradient(135deg, rgba(245,158,11,0.15), rgba(202,138,4,0.05));
+      color:#92400e; font-weight:700; font-size:15px;
+      box-shadow: 0 6px 16px rgba(245,158,11,0.25), inset 0 2px 6px rgba(255,255,255,0.4);
+      border:1px solid rgba(245,158,11,0.3);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      "
+      onmouseover="this.style.transform='translateY(-5px) scale(1.02)'; this.style.boxShadow='0 10px 22px rgba(245,158,11,0.4), inset 0 2px 8px rgba(255,255,255,0.5)';"
+      onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 6px 16px rgba(245,158,11,0.25), inset 0 2px 6px rgba(255,255,255,0.4)';">
+     Late <span id="countLate" style="font-size:18px;">0</span>
+  </div>
+
+  <!-- Absent -->
+  <div style="
+      display:flex; justify-content:space-between; align-items:center; 
+      padding:14px 18px; border-radius:16px; 
+      background:linear-gradient(135deg, rgba(239,68,68,0.15), rgba(185,28,28,0.05));
+      color:#b91c1c; font-weight:700; font-size:15px;
+      box-shadow: 0 6px 16px rgba(239,68,68,0.25), inset 0 2px 6px rgba(255,255,255,0.4);
+      border:1px solid rgba(239,68,68,0.3);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      "
+      onmouseover="this.style.transform='translateY(-5px) scale(1.02)'; this.style.boxShadow='0 10px 22px rgba(239,68,68,0.4), inset 0 2px 8px rgba(255,255,255,0.5)';"
+      onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 6px 16px rgba(239,68,68,0.25), inset 0 2px 6px rgba(255,255,255,0.4)';">
+     Absent <span id="countAbsent" style="font-size:18px;">0</span>
+  </div>
+
+  <!-- Total -->
+  <div style="
+      display:flex; justify-content:space-between; align-items:center; 
+      padding:14px 18px; border-radius:16px; 
+      background:linear-gradient(135deg, rgba(156,163,175,0.15), rgba(107,114,128,0.05));
+      color:#374151; font-weight:700; font-size:15px;
+      box-shadow: 0 6px 16px rgba(107,114,128,0.25), inset 0 2px 6px rgba(255,255,255,0.4);
+      border:1px solid rgba(156,163,175,0.3);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      "
+      onmouseover="this.style.transform='translateY(-5px) scale(1.02)'; this.style.boxShadow='0 10px 22px rgba(107,114,128,0.4), inset 0 2px 8px rgba(255,255,255,0.5)';"
+      onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 6px 16px rgba(107,114,128,0.25), inset 0 2px 6px rgba(255,255,255,0.4)';">
+     Total <span id="countTotal" style="font-size:18px;">0</span>
+  </div>
+</div>
+
+
+   <hr style="margin:20px 0; border:none; height:2px; background:linear-gradient(90deg, rgba(37,99,235,0.6), rgba(16,185,129,0.6)); border-radius:50px; box-shadow:0 3px 8px rgba(0,0,0,0.15);" />
+
+<!-- Add/Edit Student -->
+<details style="margin-bottom:14px; border-radius:14px; padding:14px; background:linear-gradient(145deg,#f9fafb,#f3f4f6); box-shadow:0 6px 16px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.6); transition:all 0.3s ease;">
+  <summary style="cursor:pointer; font-weight:700; font-size:15px; color:#1e3a8a; padding:8px 0;"> Add / Edit Student</summary>
+  <div style="display:grid; gap:12px; margin-top:14px;">
+    <input id="sName" placeholder="Full name" style="padding:12px; border:1px solid #d1d5db; border-radius:10px; box-shadow:inset 0 2px 4px rgba(0,0,0,0.06); transition:all 0.2s;" />
+    <input id="sId" placeholder="Student ID (optional)" style="padding:12px; border:1px solid #d1d5db; border-radius:10px; box-shadow:inset 0 2px 4px rgba(0,0,0,0.06);" />
+    <input id="sPhoto" type="file" accept="image/*" style="padding:10px; border:1px solid #d1d5db; border-radius:10px; background:#f9fafb;" />
+    <div style="display:flex; gap:12px;">
+      <button id="saveStudent" type="button" style="flex:1; padding:12px; border:none; border-radius:10px; background:linear-gradient(135deg,#3b82f6,#2563eb); color:white; font-weight:700; box-shadow:0 4px 12px rgba(37,99,235,0.35); transition:all 0.3s ease;" 
+        onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 6px 16px rgba(37,99,235,0.45)';" 
+        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(37,99,235,0.35)';">Save</button>
+      <button id="clearAll" type="button" style="flex:1; padding:12px; border:none; border-radius:10px; background:linear-gradient(135deg,#ef4444,#b91c1c); color:white; font-weight:700; box-shadow:0 4px 12px rgba(239,68,68,0.35); transition:all 0.3s ease;" 
+        onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 6px 16px rgba(239,68,68,0.45)';" 
+        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(239,68,68,0.35)';"> Clear All</button>
+    </div>
+  </div>
+</details>
+
+<!-- Backup & Restore -->
+<details style="margin-bottom:14px; border-radius:14px; padding:14px; background:linear-gradient(145deg,#f9fafb,#f3f4f6); box-shadow:0 6px 16px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.6); transition:all 0.3s ease;">
+  <summary style="cursor:pointer; font-weight:700; font-size:15px; color:#065f46; padding:8px 0;">Backup & Restore</summary>
+  <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+    <button id="exportJson" type="button" style="padding:10px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#10b981,#059669); color:white; font-weight:700; box-shadow:0 4px 12px rgba(16,185,129,0.35); transition:all 0.3s ease;" 
+      onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 6px 16px rgba(16,185,129,0.45)';" 
+      onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(16,185,129,0.35)';"> Export Backup</button>
+    <label for="importJson" style="padding:10px 16px; border-radius:10px; background:linear-gradient(135deg,#f59e0b,#d97706); color:white; font-weight:700; box-shadow:0 4px 12px rgba(245,158,11,0.35); cursor:pointer; transition:all 0.3s ease;"
+      onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 6px 16px rgba(245,158,11,0.45)';" 
+      onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(245,158,11,0.35)';"> Import Backup</label>
+    <input id="importJson" type="file" accept="application/json" style="display:none;" />
+  </div>
+</details>
+
+<!-- Info -->
+<details style="border-radius:14px; padding:14px; background:linear-gradient(145deg,#f9fafb,#f3f4f6); box-shadow:0 6px 16px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.6); transition:all 0.3s ease;">
+  <summary style="cursor:pointer; font-weight:700; font-size:15px; color:#374151; padding:8px 0;"> How it works</summary>
+  <ol style="margin-top:12px; color:#374151; font-size:14px; line-height:1.7; padding-left:18px;">
+    <li>Add students with a name and photo.</li>
+    <li>Pick a date at the top.</li>
+    <li>Click a photo to cycle: Not set → Present → Late → Absent → Not set.</li>
+    <li>Use Export CSV for spreadsheet reports.</li>
+    <li>Data is stored locally in this browser.</li>
+  </ol>
+</details>
+
+<!-- Notepad Card -->
+<div class="card" 
+     style="
+       border-radius:20px; 
+       padding:22px; 
+       margin-top:24px; 
+       background:linear-gradient(145deg, rgba(255,255,255,0.9), rgba(245,245,245,0.7)); 
+       backdrop-filter:blur(14px) saturate(160%); 
+       -webkit-backdrop-filter:blur(14px) saturate(160%);
+       box-shadow: 0 12px 28px rgba(0,0,0,0.12), inset 0 2px 8px rgba(255,255,255,0.6); 
+       border:1px solid rgba(37,99,235,0.25);
+       transition:transform 0.3s ease, box-shadow 0.3s ease;
+     "
+     onmouseover="this.style.transform='translateY(-6px) scale(1.02)'; this.style.boxShadow='0 18px 40px rgba(0,0,0,0.2), inset 0 2px 10px rgba(255,255,255,0.6)';" 
+     onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 12px 28px rgba(0,0,0,0.12), inset 0 2px 8px rgba(255,255,255,0.6)';">
+  
+  <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:14px; color:#111827; letter-spacing:0.5px; text-shadow:0 1px 3px rgba(0,0,0,0.15);">
+     Notepad
+  </h2>
+
+  <textarea id="notepadInput" 
+            placeholder="Write your note here..." 
+            rows="5"
+            style="
+              width:100%; 
+              padding:14px; 
+              font-size:15px; 
+              border-radius:14px; 
+              border:2px solid rgba(156,163,175,0.4); 
+              background:linear-gradient(135deg, rgba(255,251,230,0.9), rgba(255,255,255,0.7)); 
+              resize:vertical; 
+              box-shadow: inset 0 4px 10px rgba(0,0,0,0.08); 
+              line-height:1.6;
+              transition:all 0.25s ease;
+            "
+            onfocus="this.style.borderColor='#2563eb'; this.style.boxShadow='inset 0 4px 14px rgba(37,99,235,0.25)';" 
+            onblur="this.style.borderColor='rgba(156,163,175,0.4)'; this.style.boxShadow='inset 0 4px 10px rgba(0,0,0,0.08)';"></textarea>
+
+  <div style="margin-top:18px; display:flex; gap:14px; flex-wrap:wrap; justify-content:flex-start;">
+    <button id="addNoteBtn" 
+            style="
+              flex:1; 
+              padding:12px 18px; 
+              border:none; 
+              border-radius:14px; 
+              background:linear-gradient(90deg,#2563eb,#1e3a8a); 
+              color:white; 
+              font-weight:700; 
+              letter-spacing:0.3px;
+              cursor:pointer; 
+              box-shadow:0 4px 12px rgba(37,99,235,0.3);
+              transition:transform 0.2s ease, box-shadow 0.2s ease;
+            "
+            onmouseover="this.style.transform='scale(1.08)'; this.style.boxShadow='0 6px 16px rgba(37,99,235,0.5)';" 
+            onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(37,99,235,0.3)';">
+        Add Note
+    </button>
+
+    <button id="clearAllNotesBtn" 
+            style="
+              flex:1; 
+              padding:12px 18px; 
+              border:none; 
+              border-radius:14px; 
+              background:linear-gradient(90deg,#ef4444,#b91c1c); 
+              color:white; 
+              font-weight:700; 
+              letter-spacing:0.3px;
+              cursor:pointer; 
+              box-shadow:0 4px 12px rgba(239,68,68,0.3);
+              transition:transform 0.2s ease, box-shadow 0.2s ease;
+            "
+            onmouseover="this.style.transform='scale(1.08)'; this.style.boxShadow='0 6px 16px rgba(239,68,68,0.5)';" 
+            onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(239,68,68,0.3)';">
+       Clear All
+    </button>
+  </div>
+
+  <p id="noteStatus" style="font-size:0.9em; color:#6b7280; margin-top:10px; font-style:italic;"></p>
+</div>
+
+<!-- Floating Notes Panel (3D Glassy Draggable Design) -->
+<div id="notesPanel" 
+     style="
+       position:fixed; 
+       top:100px; 
+       right:24px; 
+       width:320px; 
+       border-radius:22px; 
+       background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05)); 
+       backdrop-filter: blur(20px) saturate(200%);
+       -webkit-backdrop-filter: blur(20px) saturate(200%);
+       border: 1px solid rgba(255,255,255,0.25);
+       box-shadow: 0 16px 40px rgba(0,0,0,0.35), inset 0 2px 10px rgba(255,255,255,0.3); 
+       padding:24px; 
+       max-height:75vh; 
+       overflow-y:auto; 
+       display:none; 
+       z-index:1000; 
+       transition: all 0.4s ease;
+       animation: slideIn 0.6s ease;
+       cursor: grab;
+     ">
+
+  <!-- Glow Accent Border -->
+  <span style="
+        content:''; 
+        position:absolute; 
+        inset:0; 
+        border-radius:22px; 
+        padding:2px; 
+        background:linear-gradient(135deg,#2563eb,#10b981,#f59e0b,#ef4444); 
+        mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+        -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+        -webkit-mask-composite:xor;
+        mask-composite:exclude;
+        pointer-events:none;
+      "></span>
+
+  <!-- Panel Header (Drag Handle) -->
+  <h3 id="dragHandle" style="
+        margin-top:0; 
+        text-align:center; 
+        font-weight:800; 
+        font-size:1.3rem; 
+        color:#1e3a8a; 
+        margin-bottom:18px;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        letter-spacing:0.5px;
+        cursor: move;
+      ">
+    Saved Notes
+  </h3>
+
+  <!-- Notes List -->
+  <div id="notesList" style="
+        display:flex; 
+        flex-direction:column; 
+        gap:14px;
+      ">
+  </div>
+</div>
+
+<!-- Footer -->
+<footer style="
+    margin-top:50px; 
+    text-align:center; 
+    padding:20px 28px; 
+    border-radius:22px; 
+    background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(240,240,240,0.75)); 
+    backdrop-filter: blur(14px) saturate(180%); 
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.15), inset 0 2px 10px rgba(255,255,255,0.65); 
+    font-size:15px; 
+    font-weight:600; 
+    letter-spacing:0.35px;
+    color:#111827; 
+    border: 1px solid rgba(156,163,175,0.3); 
+    transition: all 0.35s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+">
+
+  <!-- Footer Content -->
+  <div style="z-index:2; position:relative;">
+    © <span style="color:#2563eb;">BTVTED CHS 2023</span> • All Rights Reserved
+  </div>
+
+  <!-- Subtle Top Shine -->
+  <span style="
+    content:''; 
+    position:absolute; 
+    top:0; left:0; right:0; height:40%; 
+    background:linear-gradient(to bottom, rgba(255,255,255,0.6), transparent); 
+    border-top-left-radius:22px; 
+    border-top-right-radius:22px; 
+    pointer-events:none;">
+  </span>
+
+  <!-- Bottom Glow Accent -->
+  <span style="
+    content:''; 
+    position:absolute; 
+    bottom:0; left:0; right:0; height:6px; 
+    background:linear-gradient(90deg, #2563eb, #10b981, #f59e0b); 
+    border-bottom-left-radius:22px; 
+    border-bottom-right-radius:22px; 
+    box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+  ">
+  </span>
+</footer>
+</body>
+</html>
